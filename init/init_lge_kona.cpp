@@ -81,6 +81,8 @@ void init_target_properties()
         property_override("persist.radio.multisim.config", "dsds");
         property_override("persist.vendor.lge.ims.dualvolte", "1");
         property_override("persist.vendor.lge.data.ltedsds", "1");
+    } else {
+        property_override("persist.radio.multisim.config", "");
     }
 
     property_override("ro.product.model", model);
