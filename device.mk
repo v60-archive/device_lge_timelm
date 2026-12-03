@@ -22,10 +22,6 @@ PRODUCT_PACKAGES += \
     ApertureOverlay \
     CarrierConfigOverlay \
     FrameworksResOverlay \
-    LineageSDKOverlay \
-    LineageSettingsOverlay \
-    LineageSettingsProviderOverlay \
-    NcmTetheringOverlay \
     TimelmTelephonyOverlay \
     LGEAISound \
     SettingsOverlay \
@@ -37,13 +33,36 @@ PRODUCT_ENFORCE_RRO_TARGETS := *
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
-    hardware/lge
+    hardware/lge \
+    hardware/qcom/wlan/qcwcn/wpa_supplicant_8_lib \
+    vendor/qcom/opensource/usb/etc
 
 # Enable project quotas and casefolding for emulated storage without sdcardfs
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
-# Add common definitions for Qualcomm
-$(call inherit-product, hardware/qcom-caf/common/common.mk)
+# Target Platform
+BOARD_USES_QCOM_HARDWARE := true
+TARGET_BOARD_PLATFORM := kona
+
+# QTI
+# Exclude generic hardware/qcom/{display,media} so hardware/qcom-caf/sm8250 wins
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -hardware/qcom/display \
+    -hardware/qcom/media
+
+TARGET_COMMON_QTI_COMPONENTS := \
+    adreno \
+    alarm \
+    av \
+    bt \
+    display \
+    gps \
+    media \
+    overlay \
+    perf \
+    telephony \
+    wfd \
+    wlan
 
 # A/B
 AB_OTA_POSTINSTALL_CONFIG += \
@@ -67,6 +86,9 @@ PRODUCT_PACKAGES += \
     fs_config_files
 
 # Audio
+$(call soong_config_set,tinycompress,enable_extended_compress_format,true)
+$(call soong_config_set,tinycompress,loop_compress_read,true)
+
 PRODUCT_PACKAGES += \
     android.hardware.audio.effect@6.0-impl \
     android.hardware.audio.service \
@@ -99,11 +121,8 @@ PRODUCT_PACKAGES += \
     sound_trigger.primary.kona \
     tinymix
 
-AUDIO_HAL_DIR := hardware/qcom-caf/sm8250/audio
-
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/audio/,$(TARGET_COPY_OUT_VENDOR)/etc) \
-    $(AUDIO_HAL_DIR)/configs/kona/audio_tuning_mixer.txt:$(TARGET_COPY_OUT_VENDOR)/etc/audio_tuning_mixer.txt \
     frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml
 
@@ -127,27 +146,12 @@ PRODUCT_PACKAGES += \
     QuadDACPanel \
     vendor.lge.hardware.audio.dac.control@2.0-service.proprietary
 
-# Display
-PRODUCT_PACKAGES += \
-    android.hardware.graphics.mapper@3.0-impl-qti-display \
-    android.hardware.graphics.mapper@4.0-impl-qti-display \
-    vendor.qti.hardware.display.allocator-service \
-    vendor.qti.hardware.display.composer-service \
-    vendor.qti.hardware.memtrack-service
-
 # DRM
 PRODUCT_PACKAGES += \
     android.hardware.drm-service.clearkey
 
 # Fingerprint
 $(call inherit-product, hardware/lge/fingerprint/udfps.mk)
-
-# FM packages
-PRODUCT_PACKAGES += \
-    FM2
-
-$(call soong_config_set,libfmjni,vendor,qcom)
-$(call soong_config_set_bool,libfmjni,no_fm_firmware,true)
 
 # GPS
 PRODUCT_COPY_FILES += \
@@ -156,13 +160,6 @@ PRODUCT_COPY_FILES += \
 # Health
 PRODUCT_PACKAGES += \
     android.hardware.health-service.qti
-
-# HotwordEnrollement app permissions
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/privapp-permissions-hotword.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-hotword.xml
-
-# Init
-$(call soong_config_set,libinit,vendor_init_lib,//$(LOCAL_PATH):libinit_lge_kona)
 
 # ION
 $(call soong_config_set_bool,libion,legacy_impl,true)
@@ -176,23 +173,6 @@ PRODUCT_PACKAGES += \
     ipacm \
     IPACM_cfg.xml
 
-# Light
-PRODUCT_PACKAGES += \
-    android.hardware.light-service.lineage
-
-# Lineage Health
-PRODUCT_PACKAGES += \
-    vendor.lineage.health-service.default
-
-$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/power_supply/battery/battery_charging_enabled)
-
-# Livedisplay
-PRODUCT_PACKAGES += \
-    vendor.lineage.livedisplay-service.lge
-
-$(call soong_config_set,livedisplay_lge,enable_se,true)
-$(call soong_config_set,livedisplay_lge,enable_ce,true)
-
 # Media
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/media/,$(TARGET_COPY_OUT_VENDOR)/etc)
@@ -200,6 +180,11 @@ PRODUCT_COPY_FILES += \
 $(call soong_config_set_bool,stagefright,target_disable_thumbnail_block_model,true)
 
 # NFC
+# timelm uses Sony cxd22xx NFC; exclude unused NXP snxxx HAL repos from bp scanning
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -vendor/nxp/opensource/halimpl \
+    -vendor/nxp/opensource/libnfc_halimpl_extn
+
 PRODUCT_PACKAGES += \
     android.hardware.nfc@1.2-service \
     com.android.nfc_extras \
@@ -271,30 +256,14 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/com.nxp.mifare.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/com.nxp.mifare.xml \
     frameworks/native/data/etc/handheld_core_hardware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/handheld_core_hardware.xml
 
-# Power
-PRODUCT_PACKAGES += \
-    android.hardware.power-service.lineage-libperfmgr \
-    libqti-perfd-client
-
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
-
-PRODUCT_SOONG_NAMESPACES += \
-    hardware/google/interfaces \
-    hardware/google/pixel/pixelstats \
-    hardware/google/pixel/power-libperfmgr \
-    hardware/lineage/interfaces/power-libperfmgr \
-    hardware/qcom-caf/common/libqti-perfd-client
-
-# Recovery
-$(call soong_config_set,lineage_recovery,bootloader_message_offset,128)
-
 # Radio
 PRODUCT_PACKAGES += \
     android.hardware.radio-service.lge
 
 # IMS JNI Symlinks
 PRODUCT_PACKAGES += \
+    Ims6_libimscamera_jni_symlink \
+    Ims6_libimsmedia_jni_symlink \
     libbinder_ims \
     libgui_ims \
     libhidlbase_ims \
@@ -342,32 +311,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
 
-# Telephony
-PRODUCT_PACKAGES += \
-    extphonelib \
-    extphonelib-product \
-    extphonelib.xml \
-    extphonelib_product.xml \
-    ims-ext-common \
-    ims_ext_common.xml \
-    qti-telephony-hidl-wrapper \
-    qti_telephony_hidl_wrapper.xml \
-    qti-telephony-hidl-wrapper-prd \
-    qti_telephony_hidl_wrapper_prd.xml \
-    qti-telephony-utils \
-    qti_telephony_utils.xml \
-    telephony-ext
-
-PRODUCT_BOOT_JARS += \
-    telephony-ext
-
 # Thermal
 PRODUCT_PACKAGES += \
-    android.hardware.thermal-service.qti
-
-# Touch
-PRODUCT_PACKAGES += \
-    vendor.lineage.touch-service.lge
+    android.hardware.thermal-service.qti.timelm
 
 # Update engine
 PRODUCT_HOST_PACKAGES += \
@@ -383,7 +329,8 @@ PRODUCT_PACKAGES_DEBUG += \
 
 # USB
 PRODUCT_PACKAGES += \
-    android.hardware.usb-service.qti
+    android.hardware.usb-service.qti \
+    usb_compositions.conf
 
 # Vendor service manager
 PRODUCT_PACKAGES += \
@@ -394,7 +341,7 @@ PRODUCT_PACKAGES += \
     android.hardware.vibrator-service.lge
 
 # Vintf
-PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := true
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 
 # Wifi
 PRODUCT_PACKAGES += \
@@ -420,3 +367,8 @@ PRODUCT_PACKAGES += \
 
 # Inherit the proprietary files
 $(call inherit-product, vendor/lge/timelm/timelm-vendor.mk)
+
+# Overlays: Drop generic kona FrameworksResTarget overlay to prevent HIDL biometric conflict
+PRODUCT_PACKAGES_REMOVE += \
+    FrameworksResTarget \
+    FrameworksResTarget_kona

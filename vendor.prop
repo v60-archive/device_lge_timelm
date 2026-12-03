@@ -1,7 +1,5 @@
 # AAudio
-aaudio.mmap_policy=2
 aaudio.hw_burst_min_usec=2000
-aaudio.mmap_exclusive_policy=2
 
 # Audio
 af.fast_track_multiplier=1
@@ -12,9 +10,6 @@ vendor.audio.dolby.ds2.hardbypass=false
 audio.offload.video=false
 audio.offload.min.duration.secs=30
 persist.vendor.audio.spkr.cal.duration=0
-persist.vendor.audio.ambisonic.capture=true
-persist.vendor.audio.ambisonic.auto.profile=true
-persist.vendor.audio.apptype.multirec.enabled=true
 persist.vendor.audio.avs.afe_api_version=2
 persist.vendor.audio.fluence.speaker=true
 persist.vendor.audio.fluence.tmic.enabled=false
@@ -24,11 +19,9 @@ persist.vendor.audio.fluence.voicerec=false
 persist.vendor.audio.ras.enabled=false
 persist.vendor.audio.speaker.prot.enable=false
 persist.vendor.audio.spv3.enable=true
-persist.vendor.audio.voicecall.speaker.stereo=false
 ro.config.media_vol_default=14
 ro.config.media_vol_steps=25
 persist.vendor.lge.3rd.speaker.prot.enable=on
-ro.vendor.audio.sdk.fluencetype=nxp
 ro.vendor.audio.sdk.ssr=false
 use.voice.path.for.pcm.voip=true
 vendor.audio.adm.buffering.ms=2
@@ -36,8 +29,7 @@ vendor.audio.dolby.ds2.enabled=false
 vendor.audio.dolby.ds2.hardbypass=false
 vendor.audio.enable.mirrorlink=false
 vendor.audio.flac.sw.decoder.24bit=true
-vendor.audio.hal.output.suspend.supported=false
-vendor.audio.hw.aac.encoder=true
+vendor.audio.hw.aac.encoder=false
 vendor.audio.offload.buffer.size.kb=32
 vendor.audio.offload.gapless.enabled=true
 vendor.audio.offload.multiaac.enable=true
@@ -146,14 +138,9 @@ vendor.display.disable_excl_rect_partial_fb=1
 vendor.display.disable_scaler=0
 vendor.display.enable_optimize_refresh=1
 vendor.display.enable_posted_start_dyn=1
-vendor.display.use_smooth_motion=0
 vendor.display.enable_camera_smooth=1
 vendor.display.enable_allow_idle_fallback=1
-vendor.display.disable_idle_time_video=0
-vendor.display.disable_idle_time_hdr=0
-vendor.display.disable_hw_recovery_dump=1
 vendor.display.disable_offline_rotator=1
-vendor.display.enable_async_powermode=0
 vendor.display.disable_mask_layer_hint=1
 
 # DPM
@@ -192,7 +179,6 @@ debug.sf.high_fps_early_gl_phase_offset_ns=-4000000
 debug.sf.high_fps_late_app_phase_offset_ns=1000000
 debug.sf.latch_unsignaled=1
 persist.sys.sf.color_saturation=1.0
-persist.sys.sf.color_mode=0
 ro.hardware.egl=adreno
 ro.hardware.vulkan=adreno
 ro.opengles.version=196610
@@ -275,9 +261,6 @@ vendor.usb.use_gadget_hal=0
 
 # Verity
 ro.apk_verity.mode=2
-
-# Voice
-vendor.voice.path.for.pcm.voip=false
 
 # Volume
 ro.config.vc_call_vol_steps=7
