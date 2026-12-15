@@ -102,10 +102,8 @@ BOARD_MKBOOTIMG_ARGS += --base $(BOARD_KERNEL_BASE) --pagesize $(BOARD_KERNEL_PA
 # No vendor_boot: the vendor drivers ride in the boot ramdisk and first stage
 # init loads them in this order.
 BOOT_KERNEL_MODULES := \
-    sched-walt.ko \
     qcom_lpm.ko \
     msm_performance.ko \
-    ipa_fmwk.ko \
     usb_f_gsi.ko \
     msm_kgsl.ko \
     q6_pdr_dlkm.ko \
@@ -143,13 +141,12 @@ BOOT_KERNEL_MODULES := \
     cnss_nl.ko \
     cnss2.ko \
     wlan.ko \
+    rmnet_mem.ko \
     rmnet_ctl.ko \
     rmnet_core.ko \
     gsim.ko \
     ipam.ko \
     ipanetm.ko \
-    rndisipam.ko \
-    ipa_clientsm.ko \
     camera.ko \
     et713.ko \
     cxd22xx.ko \
