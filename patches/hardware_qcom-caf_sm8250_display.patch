@@ -1,0 +1,292 @@
+From 7163f8e217c81c322cdaa8f6195fff83d7988eff Mon Sep 17 00:00:00 2001
+From: kiy017 <142075026+kiy017@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 06:03:18 +0900
+Subject: [PATCH] display: Build against the msm-5.15+ kernel
+
+The SDE uapi headers moved to display/, sde_drm.h now holds the QCOM
+format modifiers, ctm_coeff is __s64, and the panel mode comes from the
+connector info instead of the mode flags.
+---
+ gralloc/gr_utils.cpp                       |  1 +
+ libdrmutils/drm_interface.h                |  6 ++----
+ libdrmutils/drm_master.cpp                 |  4 +---
+ libhistogram/histogram_collector.cpp       |  2 +-
+ libhistogram/ringbuffer.h                  |  2 +-
+ sde-drm/drm_connector.cpp                  |  2 +-
+ sde-drm/drm_crtc.cpp                       |  2 +-
+ sde-drm/drm_encoder.cpp                    |  2 +-
+ sde-drm/drm_plane.cpp                      |  2 +-
+ sde-drm/drm_plane.h                        |  2 +-
+ sde-drm/drm_pp_manager.cpp                 |  2 +-
+ sdm/include/core/layer_stack.h             |  2 +-
+ sdm/libs/core/drm/hw_color_manager_drm.cpp |  2 +-
+ sdm/libs/core/drm/hw_device_drm.cpp        | 15 +++++----------
+ sdm/libs/core/drm/hw_info_drm.cpp          |  2 +-
+ sdm/libs/core/drm/hw_scale_drm.h           |  2 +-
+ sdm/libs/core/drm/hw_virtual_drm.h         |  2 +-
+ 17 files changed, 22 insertions(+), 30 deletions(-)
+
+diff --git a/gralloc/gr_utils.cpp b/gralloc/gr_utils.cpp
+index 41c3aeaf8..5da05a2b6 100644
+--- a/gralloc/gr_utils.cpp
++++ b/gralloc/gr_utils.cpp
+@@ -70,6 +70,7 @@
+ #endif
+ 
+ #include <drm/drm_fourcc.h>
++#include <display/drm/sde_drm.h>
+ 
+ #include <cutils/properties.h>
+ #include <algorithm>
+diff --git a/libdrmutils/drm_interface.h b/libdrmutils/drm_interface.h
+index eeb94dcbd..36aef0a0c 100644
+--- a/libdrmutils/drm_interface.h
++++ b/libdrmutils/drm_interface.h
+@@ -39,11 +39,9 @@
+ #include "xf86drm.h"
+ #include "xf86drmMode.h"
+ #include <drm/msm_drm.h>
+-#include <drm/msm_drm_pp.h>
++#include <display/drm/msm_drm_pp.h>
+ 
+-#ifdef KERNEL_5_4
+-#include <drm/sde_drm.h>
+-#endif
++#include <display/drm/sde_drm.h>
+ 
+ namespace sde_drm {
+ 
+diff --git a/libdrmutils/drm_master.cpp b/libdrmutils/drm_master.cpp
+index 6b27db9ce..1ad851a24 100644
+--- a/libdrmutils/drm_master.cpp
++++ b/libdrmutils/drm_master.cpp
+@@ -37,9 +37,7 @@
+ // that doesn't use keyword "virtual" for a variable name. Not doing so leads to the kernel version
+ // of drm.h being included causing compilation to fail
+ #include <drm/msm_drm.h>
+-#ifdef KERNEL_5_4
+-#include <drm/sde_drm.h>
+-#endif
++#include <display/drm/sde_drm.h>
+ #include <algorithm>
+ #include <iterator>
+ 
+diff --git a/libhistogram/histogram_collector.cpp b/libhistogram/histogram_collector.cpp
+index f52e24180..4608ec3dc 100644
+--- a/libhistogram/histogram_collector.cpp
++++ b/libhistogram/histogram_collector.cpp
+@@ -33,7 +33,7 @@
+ #include <vector>
+ 
+ #include <drm/msm_drm.h>
+-#include <drm/msm_drm_pp.h>
++#include <display/drm/msm_drm_pp.h>
+ #include <xf86drm.h>
+ #include <xf86drmMode.h>
+ 
+diff --git a/libhistogram/ringbuffer.h b/libhistogram/ringbuffer.h
+index 8a4fb72f3..8d4cbc77d 100644
+--- a/libhistogram/ringbuffer.h
++++ b/libhistogram/ringbuffer.h
+@@ -16,7 +16,7 @@
+ 
+ #pragma once
+ #include <drm/msm_drm.h>
+-#include <drm/msm_drm_pp.h>
++#include <display/drm/msm_drm_pp.h>
+ #include <sys/types.h>
+ #include <unistd.h>
+ #include <utils/Timers.h>
+diff --git a/sde-drm/drm_connector.cpp b/sde-drm/drm_connector.cpp
+index 6323c80fa..7a6c794b4 100644
+--- a/sde-drm/drm_connector.cpp
++++ b/sde-drm/drm_connector.cpp
+@@ -30,7 +30,7 @@
+ #include <stdint.h>
+ #include <stdlib.h>
+ #include <drm.h>
+-#include <drm/sde_drm.h>
++#include <display/drm/sde_drm.h>
+ #include <drm/msm_drm.h>
+ #include <drm_logger.h>
+ #include <errno.h>
+diff --git a/sde-drm/drm_crtc.cpp b/sde-drm/drm_crtc.cpp
+index 827866af6..9f209000c 100644
+--- a/sde-drm/drm_crtc.cpp
++++ b/sde-drm/drm_crtc.cpp
+@@ -30,7 +30,7 @@
+ #include <stdint.h>
+ #include <stdlib.h>
+ #include <drm.h>
+-#include <drm/sde_drm.h>
++#include <display/drm/sde_drm.h>
+ #include <drm_logger.h>
+ #include <drm/drm_fourcc.h>
+ #include <string.h>
+diff --git a/sde-drm/drm_encoder.cpp b/sde-drm/drm_encoder.cpp
+index 01b341b57..c1441cb50 100644
+--- a/sde-drm/drm_encoder.cpp
++++ b/sde-drm/drm_encoder.cpp
+@@ -30,7 +30,7 @@
+ #include <stdint.h>
+ #include <stdlib.h>
+ #include <drm.h>
+-#include <drm/sde_drm.h>
++#include <display/drm/sde_drm.h>
+ #include <drm_logger.h>
+ #include <errno.h>
+ #include <stdlib.h>
+diff --git a/sde-drm/drm_plane.cpp b/sde-drm/drm_plane.cpp
+index d9fb7e7d5..0bfbef3af 100644
+--- a/sde-drm/drm_plane.cpp
++++ b/sde-drm/drm_plane.cpp
+@@ -72,7 +72,7 @@
+ // version drm/drm.h
+ #include <drm_logger.h>
+ #include <drm/drm_fourcc.h>
+-#include <drm/sde_drm.h>
++#include <display/drm/sde_drm.h>
+ 
+ #include <cstring>
+ #include <map>
+diff --git a/sde-drm/drm_plane.h b/sde-drm/drm_plane.h
+index b92ff74f6..00925ab57 100644
+--- a/sde-drm/drm_plane.h
++++ b/sde-drm/drm_plane.h
+@@ -67,7 +67,7 @@
+ #ifndef __DRM_PLANE_H__
+ #define __DRM_PLANE_H__
+ 
+-#include <drm/sde_drm.h>
++#include <display/drm/sde_drm.h>
+ #include <drm_interface.h>
+ #include <xf86drm.h>
+ #include <xf86drmMode.h>
+diff --git a/sde-drm/drm_pp_manager.cpp b/sde-drm/drm_pp_manager.cpp
+index a4a241128..ed9dec3e6 100644
+--- a/sde-drm/drm_pp_manager.cpp
++++ b/sde-drm/drm_pp_manager.cpp
+@@ -30,7 +30,7 @@
+ #ifdef PP_DRM_ENABLE
+ #include <xf86drm.h>
+ #include <xf86drmMode.h>
+-#include <drm/msm_drm_pp.h>
++#include <display/drm/msm_drm_pp.h>
+ #endif
+ #include <drm_logger.h>
+ #include <cstring>
+diff --git a/sdm/include/core/layer_stack.h b/sdm/include/core/layer_stack.h
+index a69772168..c56b235a8 100644
+--- a/sdm/include/core/layer_stack.h
++++ b/sdm/include/core/layer_stack.h
+@@ -45,7 +45,7 @@
+ #include "sdm_types.h"
+ 
+ #ifdef FOD_ZPOS
+-#include <drm/sde_drm.h>
++#include <display/drm/sde_drm.h>
+ #endif
+ 
+ namespace sdm {
+diff --git a/sdm/libs/core/drm/hw_color_manager_drm.cpp b/sdm/libs/core/drm/hw_color_manager_drm.cpp
+index 12e82055d..af56c5125 100644
+--- a/sdm/libs/core/drm/hw_color_manager_drm.cpp
++++ b/sdm/libs/core/drm/hw_color_manager_drm.cpp
+@@ -35,7 +35,7 @@
+ #include <vector>
+ 
+ #ifdef PP_DRM_ENABLE
+-#include <drm/msm_drm_pp.h>
++#include <display/drm/msm_drm_pp.h>
+ #endif
+ #include <utils/debug.h>
+ #include "hw_color_manager_drm.h"
+diff --git a/sdm/libs/core/drm/hw_device_drm.cpp b/sdm/libs/core/drm/hw_device_drm.cpp
+index 83083b798..ac01469e7 100644
+--- a/sdm/libs/core/drm/hw_device_drm.cpp
++++ b/sdm/libs/core/drm/hw_device_drm.cpp
+@@ -85,7 +85,7 @@
+ #include <utils/debug.h>
+ #include <utils/formats.h>
+ #include <utils/sys.h>
+-#include <drm/sde_drm.h>
++#include <display/drm/sde_drm.h>
+ #include <private/color_params.h>
+ #include <utils/rect.h>
+ #include <utils/utils.h>
+@@ -641,7 +641,9 @@ DisplayError HWDeviceDRM::PopulateDisplayAttributes(uint32_t index) {
+     mm_width = connector_info_.mmWidth;
+     mm_height = connector_info_.mmHeight;
+     topology = connector_info_.modes[index].topology;
+-    if (mode.flags & DRM_MODE_FLAG_CMD_MODE_PANEL) {
++    // msm-5.x reports the panel type in the connector info ("panel mode"),
++    // not in the mode flags (sde_drm.h's CMD_MODE_PANEL is not a mode flag).
++    if (connector_info_.panel_mode == sde_drm::DRMPanelMode::COMMAND) {
+       display_attributes_[index].smart_panel = true;
+     }
+   }
+@@ -778,13 +780,6 @@ void HWDeviceDRM::PopulateHWPanelInfo() {
+   GetHWDisplayPortAndMode();
+   GetHWPanelMaxBrightness();
+ 
+-  if (current_mode.flags & DRM_MODE_FLAG_CMD_MODE_PANEL) {
+-    hw_panel_info_.mode = kModeCommand;
+-  }
+-  if (current_mode.flags & DRM_MODE_FLAG_VID_MODE_PANEL) {
+-    hw_panel_info_.mode = kModeVideo;
+-  }
+-
+   DLOGI_IF(kTagDriverConfig, "%s, Panel Interface = %s, Panel Mode = %s, Is Primary = %d",
+            device_name_, interface_str_.c_str(),
+            hw_panel_info_.mode == kModeVideo ? "Video" : "Command",
+@@ -2248,7 +2243,7 @@ void HWDeviceDRM::SetDGMCscV1(const HWCsc &dgm_csc, sde_drm_csc_v1 *csc_v1) {
+   uint32_t i = 0;
+   for (i = 0; i < MAX_CSC_MATRIX_COEFF_SIZE; i++) {
+     csc_v1->ctm_coeff[i] = dgm_csc.ctm_coeff[i];
+-    DLOGV_IF(kTagDriverConfig, " DGM csc_v1[%d] = %" PRId64, i, csc_v1->ctm_coeff[i]);
++    DLOGV_IF(kTagDriverConfig, " DGM csc_v1[%d] = %lld", i, csc_v1->ctm_coeff[i]);
+   }
+   for (i = 0; i < MAX_CSC_BIAS_SIZE; i++) {
+     csc_v1->pre_bias[i] = dgm_csc.pre_bias[i];
+diff --git a/sdm/libs/core/drm/hw_info_drm.cpp b/sdm/libs/core/drm/hw_info_drm.cpp
+index 6a09b6a82..bd2636f49 100644
+--- a/sdm/libs/core/drm/hw_info_drm.cpp
++++ b/sdm/libs/core/drm/hw_info_drm.cpp
+@@ -33,7 +33,7 @@
+ #include <drm_master.h>
+ #include <drm_res_mgr.h>
+ #include <fcntl.h>
+-#include <media/msm_sde_rotator.h>
++#include <display/media/msm_sde_rotator.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+diff --git a/sdm/libs/core/drm/hw_scale_drm.h b/sdm/libs/core/drm/hw_scale_drm.h
+index 6f96ecafc..a02ed00a2 100644
+--- a/sdm/libs/core/drm/hw_scale_drm.h
++++ b/sdm/libs/core/drm/hw_scale_drm.h
+@@ -36,7 +36,7 @@
+ // The 3 headers above are a workaround to prevent kernel drm.h from being used that has the
+ // "virtual" keyword used for a variable. In future replace libdrm version drm.h with kernel
+ // version drm/drm.h
+-#include <drm/sde_drm.h>
++#include <display/drm/sde_drm.h>
+ #include <private/hw_info_types.h>
+ 
+ namespace sdm {
+diff --git a/sdm/libs/core/drm/hw_virtual_drm.h b/sdm/libs/core/drm/hw_virtual_drm.h
+index a5411e4d3..7f945bc43 100644
+--- a/sdm/libs/core/drm/hw_virtual_drm.h
++++ b/sdm/libs/core/drm/hw_virtual_drm.h
+@@ -32,7 +32,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ 
+ #include "hw_device_drm.h"
+ #include <drm/msm_drm.h>
+-#include <drm/sde_drm.h>
++#include <display/drm/sde_drm.h>
+ #include <vector>
+ 
+ namespace sdm {
+-- 
+2.56.1
+
