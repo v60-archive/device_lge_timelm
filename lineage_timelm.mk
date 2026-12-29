@@ -20,16 +20,17 @@ PRODUCT_MANUFACTURER := LGE
 PRODUCT_BRAND := lge
 PRODUCT_MODEL := LM-V600
 
-# LunarisAosp
-TARGET_CUSTOM_UDFPS := true
+# AviumUI
+AVIUM_MAINTAINER := K5hiroi
+AVIUM_SETTINGS_SOC_MODEL_NAME := Qualcomm Snapdragon 865
+AVIUM_SETTINGS_DEVICE_CODENAME := timelm
 WITH_GMS := true
-WITH_PIXEL_LAUNCHER := false
-TARGET_USE_MAPS := true
-TARGET_USE_FILES := true
+AVIUM_FORCE_SET_FAKE_PROP := true
+TARGET_FORCE_ENABLE_BLUR := true
 
 PRODUCT_GMS_CLIENTID_BASE := android-lge
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
     DeviceName=timelm \
-    BuildDesc="timelm-user 13 TKQ1.220829.002 2318902104908 release-keys" \
-    BuildFingerprint=lge/timelm/timelm:13/TKQ1.220829.002/2318902104908:user/release-keys
+        BuildDesc="timelm-user 13 TKQ1.220829.002 2318902104908 release-keys" \
+            BuildFingerprint=lge/timelm/timelm:13/TKQ1.220829.002/2318902104908:user/release-keys
